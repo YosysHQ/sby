@@ -1319,7 +1319,7 @@ class SbyTask(SbyConfig):
             proc.terminate(timeout or cancel)
         for proc in list(self.procs_pending):
             proc.terminate(timeout or cancel)
-        if timeout:
+        if timeout and self.design is not None:
             self.update_unknown_props(dict(source="timeout"))
 
     def cancel(self):
