@@ -1,0 +1,13 @@
+[options]
+mode bmc
+timeout 1
+expect timeout
+
+[engines]
+smtbmc abc
+
+[script]
+# Keep the base step running until SBY times out, before it reads the hierarchy.
+exec -- sleep 10
+add -mod top
+prep -top top
