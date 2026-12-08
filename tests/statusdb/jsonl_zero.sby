@@ -1,0 +1,14 @@
+[options]
+mode bmc
+
+[engines]
+smtbmc z3
+
+[script]
+read_verilog -formal top.v
+prep -top top
+
+[file top.v]
+module top(input clk);
+  always @(posedge clk) assert(1'b0);
+endmodule

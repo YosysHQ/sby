@@ -571,8 +571,13 @@ def format_status_data_fmtline(row: dict|None, fmt: str = "csv") -> str:
     elif fmt == "jsonl":
         if data is None:
             return ""
-        # field order
-        data = {column: data[column] for column in fmtline_columns if data.get(column)}
+        # Preserve numeric zero for sampled metrics without emitting other
+        # empty optional fields. Missing measurements are still omitted.
+        data = {
+            column: value
+            for column in fmtline_columns
+            if (value := data.get(column)) or (column in ("time", "depth") and value == 0)
+        }
         return json.dumps(data)
 
 def filter_latest_task_ids(all_tasks: dict[int, dict[str]]):
