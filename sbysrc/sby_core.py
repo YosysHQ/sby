@@ -1180,6 +1180,7 @@ class SbyTask(SbyConfig):
                             prop for prop in self.design.properties_by_path.values()
                             if not prop.type.assume_like
                         ])
+                    self.warn_unchecked_properties()
 
             def instance_hierarchy_error_callback(retcode):
                 self.precise_prop_status = False
@@ -1306,6 +1307,26 @@ class SbyTask(SbyConfig):
             return [proc]
 
         self.error(f"Invalid model name: {model_name}")
+
+    def warn_unchecked_properties(self):
+        Type = SbyProperty.Type
+        props = list(self.design.properties_by_path.values())
+        checked = {
+            "bmc": [Type.ASSERT],
+            "prove": [Type.ASSERT],
+            "cover": [Type.COVER] + ([Type.ASSERT] if getattr(self, "opt_cover_assert", False) else []),
+            "live": [Type.LIVE],
+        }.get(self.opt_mode)
+        if checked is None:
+            return
+        if self.opt_mode in ("bmc", "prove"):
+            live = [prop.hdlname for prop in props if prop.type == Type.LIVE]
+            if live:
+                names = ", ".join(live[:5]) + (" ..." if len(live) > 5 else "")
+                self.log(click.style(f"WARNING: mode {self.opt_mode} does not check liveness properties ({len(live)} found: {names}). Use mode live to check them.", fg="yellow", bold=True))
+        if not any(prop.type in checked for prop in props):
+            kinds = " or ".join(str(t) for t in checked)
+            self.log(click.style(f"WARNING: mode {self.opt_mode} checks {kinds} properties, but the design contains none.", fg="yellow", bold=True))
 
     def model(self, model_name):
         if model_name not in self.models:

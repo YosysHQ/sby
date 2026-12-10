@@ -1,0 +1,23 @@
+[tasks]
+prove
+cover
+
+[options]
+prove: mode prove
+cover: mode cover
+
+[engines]
+smtbmc
+
+[script]
+read -sv top.sv
+prep -top top
+
+[file top.sv]
+// The check is guarded by FORMAL, which read -sv leaves undefined.
+module top(input clk, input [3:0] d, output reg [3:0] q);
+  always @(posedge clk) q <= d;
+`ifdef FORMAL
+  always @(posedge clk) a_d: assert (d != 4'd9);
+`endif
+endmodule
