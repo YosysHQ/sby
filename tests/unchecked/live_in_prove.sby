@@ -1,0 +1,23 @@
+[tasks]
+prove
+bmc
+
+[options]
+prove: mode prove
+bmc: mode bmc
+bmc: depth 20
+
+[engines]
+smtbmc
+
+[script]
+read -formal top.sv
+prep -top top
+
+[file top.sv]
+// c stops when en is low, so the liveness property is false. prove and bmc do not check it.
+module top(input clk, input en);
+  reg [3:0] c = 0;
+  always @(posedge clk) if (en) c <= c + 1;
+  a_live: assert property (s_eventually (c == 4'd9));
+endmodule
