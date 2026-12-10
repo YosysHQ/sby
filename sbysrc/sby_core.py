@@ -1326,7 +1326,7 @@ class SbyTask(SbyConfig):
                 self.log(click.style(f"WARNING: mode {self.opt_mode} does not check liveness properties ({len(live)} found: {names}). Use mode live to check them.", fg="yellow", bold=True))
         if not any(prop.type in checked for prop in props):
             kinds = " or ".join(str(t) for t in checked)
-            self.log(click.style(f"WARNING: the design contains no {kinds} property, which is what mode {self.opt_mode} checks.", fg="yellow", bold=True))
+            self.log(click.style(f"WARNING: mode {self.opt_mode} checks {kinds} properties, but the design contains none.", fg="yellow", bold=True))
 
     def model(self, model_name):
         if model_name not in self.models:
