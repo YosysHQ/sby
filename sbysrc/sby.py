@@ -342,21 +342,16 @@ if dump_files:
     def find_files(taskname):
         sbyconfig, _, _, _ = read_sbyconfig(sbydata, taskname)
 
-        start_index = -1
-        for i in range(len(sbyconfig)):
-            if sbyconfig[i].strip() == "[files]":
-                start_index = i
-                break
-
-        if start_index == -1:
-            return
-
-        for line in sbyconfig[start_index+1:]:
+        in_files = False
+        for line in sbyconfig:
             line = line.strip()
             if line.startswith("["):
-                break
-            if line == "" or line.startswith("#"):
+                in_files = line == "[files]"
                 continue
+
+            if not in_files or line == "" or line.startswith("#"):
+                continue
+
             filename = line.split()[-1]
             file_set.add(process_filename(filename))
 

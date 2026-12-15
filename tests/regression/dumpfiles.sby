@@ -1,0 +1,11 @@
+[options]
+mode prep
+
+[files]
+first.v
+
+[script]
+read -formal first.v renamed.v
+
+[files]
+renamed.v second.v
