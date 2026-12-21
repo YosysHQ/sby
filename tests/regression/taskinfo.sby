@@ -1,0 +1,26 @@
+[tasks]
+default_bmc bmc default
+selected_cover cover
+runtime_[0-9]+ cover
+
+[options]
+bmc: mode bmc
+cover: mode cover
+depth 2
+
+[engines]
+smtbmc boolector
+
+[script]
+read -formal top.v
+prep -top top
+
+[file top.v]
+module top(input clk);
+    reg q = 0;
+    always @(posedge clk) q <= 1;
+    always @* begin
+        assert(q == 0 || q == 1);
+        cover(q == 1);
+    end
+endmodule
