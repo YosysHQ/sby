@@ -382,7 +382,8 @@ if dump_tasks or dump_defaults or dump_tags:
     sys.exit(0)
 
 if dump_taskinfo:
-    _, _, tasknames, _ = read_sbyconfig(sbydata, None)
+    if not tasknames:
+        _, _, tasknames, _ = read_sbyconfig(sbydata, None)
     taskinfo = {}
     for taskname in tasknames or [None]:
         task_sbyconfig, _, _, _ = read_sbyconfig(sbydata, taskname)

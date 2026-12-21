@@ -36,6 +36,11 @@ calling ``sby`` on a ``.sby`` file:
 
 If no task is specified then all tasks in the :sby:`[tasks]` section are run.
 
+The ``--dumptaskinfo`` option outputs JSON metadata for the selected tasks
+without running verification. Task names can be passed as positional arguments
+or with ``-T``, just as for verification runs. If none are specified, metadata
+is output for the default tasks.
+
 After the :sby:`[tasks]` section individual lines can be specified for specific
 tasks or task groups:
 
