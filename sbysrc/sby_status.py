@@ -299,7 +299,7 @@ class SbyStatusDb:
     def all_tasks_status(self):
         rows = self.db.execute(
             """
-                SELECT task.id, task.name, task.created,
+                SELECT task.id, task.name, task.workdir, task.created,
                 task_status.status, task_status.created as 'status_created'
                 FROM task
                 LEFT JOIN task_status ON task_status.task=task.id
@@ -400,10 +400,12 @@ class SbyStatusDb:
         for display_name, statuses in sorted(properties.items()):
             print(pretty_path(display_name), combine_statuses(statuses))
 
-    def print_task_summary(self):
+    def print_task_summary(self, latest: bool):
         tasks = self.all_tasks_status()
+        task_ids = filter_latest_task_ids(tasks) if latest else tasks
         task_status = defaultdict(set)
-        for task in tasks.values():
+        for task_id in task_ids:
+            task = tasks[task_id]
             task_status[task["name"]].add(task["status"] or "UNKNOWN")
         for task_name, statuses in sorted(task_status.items()):
             print(task_name, combine_statuses(statuses))
@@ -578,7 +580,9 @@ def format_status_data_fmtline(row: dict|None, fmt: str = "csv") -> str:
 def filter_latest_task_ids(all_tasks: dict[int, dict[str]]):
     latest: dict[str, int] = {}
     for task_id, task_dict in all_tasks.items():
-        latest[task_dict["workdir"]] = task_id
+        workdir = task_dict["workdir"]
+        if workdir not in latest or task_id > latest[workdir]:
+            latest[workdir] = task_id
     return list(latest.values())
 
 def remove_db(path):
